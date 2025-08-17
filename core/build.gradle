@@ -1,11 +1,17 @@
 [compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
 eclipse.project.name = appName + '-core'
 
+repositories {
+  mavenCentral()
+  maven { url 'https://jitpack.io'
+    content { includeGroup "com.github.crykn" }
+  }
+}
+
 java {
   toolchain {
     languageVersion = JavaLanguageVersion.of(17)
   }
-
   sourceCompatibility = JavaVersion.VERSION_17
   targetCompatibility = JavaVersion.VERSION_17
 }
@@ -17,7 +23,30 @@ compileJava {
 dependencies {
   api "com.badlogicgames.gdx:gdx:$gdxVersion"
   implementation "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
+
+  // --- پیام‌ها / JSON / سرور headless / دیتابیس ---
+  implementation "com.google.code.gson:gson:2.11.0"
+  implementation "com.badlogicgames.gdx:gdx-backend-headless:$gdxVersion"
+  implementation "org.xerial:sqlite-jdbc:3.42.0.0"
+
+  implementation "com.github.crykn:kryonet:2.22.7"
+
+  // (اختیاری) لاگ ساده برای دیباگ
+  // implementation "org.slf4j:slf4j-simple:2.0.13"
+
   if (enableGraalNative == 'true') {
     implementation "io.github.berstanio:gdx-svmhelper-annotations:$graalHelperVersion"
   }
+}
+
+/**
+ * اجرای سرور از داخل ماژول core
+ * کلاس main: io.github.StardewValley.server.GameServer
+ */
+tasks.register("runServer", JavaExec) {
+  group = "application"
+  description = "Run the TCP server (inside core)"
+  classpath = sourceSets.main.runtimeClasspath
+  mainClass = "io.github.StardewValley.server.GameServer"
+  dependsOn "classes"
 }
